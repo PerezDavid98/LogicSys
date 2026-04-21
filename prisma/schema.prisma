@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("USER")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model InventoryItem {
+  id          String   @id @default(cuid())
+  name        String
+  sku         String   @unique
+  category    String
+  quantity    Int      @default(0)
+  minStock    Int      @default(0)
+  unit        String
+  location    String?
+  cost        Float?
+  description String?
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Vehicle {
+  id          String    @id @default(cuid())
+  plate       String    @unique
+  make        String
+  model       String
+  year        Int
+  type        String
+  status      String    @default("AVAILABLE")
+  mileage     Int       @default(0)
+  fuelType    String
+  capacity    Float?
+  lastService DateTime?
+  nextService DateTime?
+  driverId    String?
+  driver      Driver?   @relation(fields: [driverId], references: [id])
+  shipments   Shipment[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Driver {
+  id        String    @id @default(cuid())
+  name      String
+  license   String    @unique
+  phone     String
+  email     String?
+  status    String    @default("AVAILABLE")
+  vehicles  Vehicle[]
+  shipments Shipment[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Shipment {
+  id          String    @id @default(cuid())
+  trackingNo  String    @unique
+  origin      String
+  destination String
+  status      String    @default("PENDING")
+  weight      Float?
+  volume      Float?
+  vehicleId   String?
+  vehicle     Vehicle?  @relation(fields: [vehicleId], references: [id])
+  driverId    String?
+  driver      Driver?   @relation(fields: [driverId], references: [id])
+  items       ShipmentItem[]
+  scheduledAt DateTime?
+  departedAt  DateTime?
+  arrivedAt   DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model ShipmentItem {
+  id          String   @id @default(cuid())
+  shipmentId  String
+  shipment    Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Int
+  weight      Float?
+  notes       String?
+}

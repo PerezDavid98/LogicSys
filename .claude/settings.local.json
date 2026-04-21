@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(DATABASE_URL=\"file:./dev.db\" npx ts-node --compiler-options '{\"module\":\"CommonJS\"}' prisma/seed.ts)",
+      "Bash(git init *)",
+      "Bash(git branch *)"
+    ]
+  }
+}
